@@ -1,20 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:workshop7_145/screen/display.dart' hide DisplayScreen;
-import 'model/student.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'screen/formscreen.dart';
-// ignore: unused_import
-import 'screen/display.dart'; // ✅ import DisplayScreen
+import 'screen/display.dart';
 
-void main() => runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(); // init Firebase ที่เดียวพอ
+  runApp(const MyApp());
+}
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: MyHomePage(title: 'CET 3352-65'),
+    return MaterialApp(
+      title: 'Flutter Demo',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
+      ),
+      home: const MyHomePage(title: 'Flutter demo Home page'),
     );
   }
 }
@@ -28,27 +34,17 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  // เก็บข้อมูลนักเรียนไว้ที่หน้าแม่ (ถ้าจะใช้แสดงในแท็บ 2)
-  final List<Student> _students = [];
-
   @override
   Widget build(BuildContext context) {
+    // ⛔ อย่าใส่ const ครอบ DefaultTabController/Scaffold (กัน context ตายตัวเกินไป)
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         backgroundColor: const Color.fromARGB(255, 49, 224, 157),
-        body: TabBarView(
+        body: const TabBarView(
           children: [
-            // ✅ แท็บ 1: ฟอร์มบันทึก
-            FormScreen(
-              onAddStudent: (s) {
-                setState(() => _students.add(s));
-                DefaultTabController.of(context).animateTo(1); // สลับไปแท็บ 2 หลังบันทึก
-              },
-            ),
-
-            // ✅ แท็บ 2: DisplayScreen (ตามโจทย์)
-            const DisplayScreen(),
+            Formscreen(),
+            DisplayScreen(),
           ],
         ),
         bottomNavigationBar: const TabBar(
@@ -56,8 +52,8 @@ class _MyHomePageState extends State<MyHomePage> {
             Tab(text: 'บันทึกคะแนน'),
             Tab(text: 'รายชื่อนักเรียน'),
           ],
-          labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-          labelColor: Colors.white,
+          labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+          labelColor: Color.fromARGB(255, 255, 255, 255),
           unselectedLabelColor: Colors.white70,
           indicatorColor: Colors.white,
         ),
